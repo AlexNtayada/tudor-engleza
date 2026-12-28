@@ -24,7 +24,7 @@ import { Propozitii, SentenceLesson } from './propozitii/Propozitii'
 import { PACKS } from './propozitii/data'
 import { LetterLesson, Litere } from './litere/Litere'
 import { letterById, LETTERS } from './litere/data'
-import { buildLetterLesson, buildRecap, type LetterStep } from './litere/lessons'
+import { buildExam, buildLetterLesson, buildRecap, EXAM, examMistakes, type LetterStep } from './litere/lessons'
 import { Tower } from './tower/Tower'
 import { buildSentenceLesson, type SentenceStep } from './propozitii/lessons'
 
@@ -57,7 +57,7 @@ type Screen =
       gifts: Item[]
       /** Set when the round was a sentence pack: go back to the sentences page, retry the same pack. */
       pack?: string
-      /** Set when the round was about letters: a letter, or 'recap' for the mixed round. */
+      /** Set when the round was about letters: a letter, 'recap' for the mixed round, or the exam. */
       letter?: string
     }
   | { name: 'sentence'; pack: string; steps: SentenceStep[]; id: number }
@@ -288,7 +288,7 @@ export default function App() {
 
   const startLetter = (id = 'recap') => {
     const letter = letterById(id)
-    const steps = letter ? buildLetterLesson(letter) : buildRecap(LETTERS.filter((x) => progress.letters?.[x.id]))
+    const steps = letter ? buildLetterLesson(letter) : id === EXAM ? buildExam() : buildRecap(LETTERS.filter((x) => progress.letters?.[x.id]))
     setScreen({ name: 'letter', letter: id, steps, id: Date.now() })
   }
 
@@ -298,8 +298,8 @@ export default function App() {
     }))
 
   const finishLetter = (id: string, mistakes: number) =>
-    finishRound(mistakes, { letter: id }, (stars) =>
-      letterById(id) ? { letters: { ...progress.letters, [id]: Math.max(progress.letters?.[id] ?? 0, stars) } } : {},
+    finishRound(id === EXAM ? examMistakes(mistakes) : mistakes, { letter: id }, (stars) =>
+      letterById(id) || id === EXAM ? { letters: { ...progress.letters, [id]: Math.max(progress.letters?.[id] ?? 0, stars) } } : {},
     )
 
   /** Ends a round outside the map (sentences, letters): stars and experience, then the results screen. */
