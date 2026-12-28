@@ -22,6 +22,9 @@ import { micSupported } from './recorder'
 import { Logopedie } from './logopedie/Logopedie'
 import { Propozitii, SentenceLesson } from './propozitii/Propozitii'
 import { PACKS } from './propozitii/data'
+import { LetterLesson, Litere } from './litere/Litere'
+import { letterById, LETTERS } from './litere/data'
+import { buildLetterLesson, buildRecap, type LetterStep } from './litere/lessons'
 import { Tower } from './tower/Tower'
 import { buildSentenceLesson, type SentenceStep } from './propozitii/lessons'
 
@@ -54,8 +57,11 @@ type Screen =
       gifts: Item[]
       /** Set when the round was a sentence pack: go back to the sentences page, retry the same pack. */
       pack?: string
+      /** Set when the round was about letters: a letter, or 'recap' for the mixed round. */
+      letter?: string
     }
   | { name: 'sentence'; pack: string; steps: SentenceStep[]; id: number }
+  | { name: 'letter'; letter: string; steps: LetterStep[]; id: number }
   /** The parents' number gate; `next` is where it leads (the Parents area by default). */
   | { name: 'gate'; next?: 'settings' | 'parents' }
   /** Pick the friend: from the intro (then go home) or from the friend's page / Parents (then go back). */
@@ -69,7 +75,7 @@ type Screen =
   | { name: 'sync'; remote: Family }
 
 const BREAK_AFTER_SECONDS = 15 * 60
-const TABS: string[] = ['home', 'play', 'tower', 'sentences', 'speech', 'album', 'dino', 'parents']
+const TABS: string[] = ['home', 'play', 'tower', 'sentences', 'letters', 'speech', 'album', 'dino', 'parents']
 
 export default function App() {
   const [store, setStore] = useState<ProfileStore>(loadStore)
@@ -185,7 +191,7 @@ export default function App() {
 
   // Count play time while a lesson is open and the tab is visible.
   useEffect(() => {
-    if (screen.name !== 'lesson' && screen.name !== 'sentence') return
+    if (screen.name !== 'lesson' && screen.name !== 'sentence' && screen.name !== 'letter') return
     const id = setInterval(() => {
       if (document.visibilityState !== 'visible') return
       sinceBreak.current += 5
@@ -280,7 +286,24 @@ export default function App() {
     setScreen({ name: 'sentence', pack: packId, steps, id: Date.now() })
   }
 
-  const finishSentences = (packId: string, mistakes: number) => {
+  const startLetter = (id = 'recap') => {
+    const letter = letterById(id)
+    const steps = letter ? buildLetterLesson(letter) : buildRecap(LETTERS.filter((x) => progress.letters?.[x.id]))
+    setScreen({ name: 'letter', letter: id, steps, id: Date.now() })
+  }
+
+  const finishSentences = (packId: string, mistakes: number) =>
+    finishRound(mistakes, { pack: packId }, (stars) => ({
+      sentences: { ...progress.sentences, [packId]: Math.max(progress.sentences[packId] ?? 0, stars) },
+    }))
+
+  const finishLetter = (id: string, mistakes: number) =>
+    finishRound(mistakes, { letter: id }, (stars) =>
+      letterById(id) ? { letters: { ...progress.letters, [id]: Math.max(progress.letters?.[id] ?? 0, stars) } } : {},
+    )
+
+  /** Ends a round outside the map (sentences, letters): stars and experience, then the results screen. */
+  const finishRound = (mistakes: number, round: { pack?: string; letter?: string }, best: (stars: number) => Partial<Progress>) => {
     const day = today()
     const stars = starsFor(mistakes)
     const { gained, multiplier } = xpFor(stars, 0)
@@ -288,7 +311,7 @@ export default function App() {
     const after = levelFor(progress.earned + gained)
     setProgress({
       ...progress,
-      sentences: { ...progress.sentences, [packId]: Math.max(progress.sentences[packId] ?? 0, stars) },
+      ...best(stars),
       wallet: progress.wallet + gained,
       earned: progress.earned + gained,
       daysPlayed: progress.daysPlayed.includes(day) ? progress.daysPlayed : [...progress.daysPlayed, day],
@@ -303,7 +326,7 @@ export default function App() {
       chest: chestAvailable(progress, day),
       lessonIndex: null,
       gifts: [],
-      pack: packId,
+      ...round,
     })
   }
 
@@ -386,6 +409,18 @@ export default function App() {
           />
         )
       }
+      case 'letters':
+        return <Litere progress={progress} onStart={startLetter} />
+      case 'letter':
+        return (
+          <LetterLesson
+            key={screen.id}
+            letter={letterById(screen.letter)}
+            steps={screen.steps}
+            onExit={() => setScreen({ name: 'letters' })}
+            onFinish={(m) => finishLetter(screen.letter, m)}
+          />
+        )
       case 'dino':
         return <NinjaRoom progress={progress} onChange={setProgress} onPickFriend={() => setScreen({ name: 'pick', back: 'dino' })} />
       case 'pick':
@@ -443,10 +478,12 @@ export default function App() {
             mode={progress.settings.instructions}
             suggestBreak={progress.settings.breaks && sinceBreak.current >= BREAK_AFTER_SECONDS}
             onOpenChest={openChest}
-            onContinue={() => setScreen({ name: screen.pack ? 'sentences' : 'home' })}
+            onContinue={() => setScreen({ name: screen.pack ? 'sentences' : screen.letter ? 'letters' : 'home' })}
             onRetry={
               screen.pack
                 ? () => startSentences(screen.pack!)
+                : screen.letter
+                  ? () => startLetter(screen.letter)
                 : screen.lessonIndex !== null
                   ? () => startLesson(screen.lessonIndex!)
                   : undefined

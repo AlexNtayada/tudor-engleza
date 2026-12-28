@@ -45,6 +45,8 @@ export interface Progress {
   speechLog: Record<string, string[]>
   /** Sentence packs: best stars per pack id. */
   sentences: Record<string, number>
+  /** Romanian letters: best stars per small letter ("a", "ș"). */
+  letters?: Record<string, number>
   /** Castle game: lands won (each one gives a castle sticker for the Album). */
   towerWins?: string[]
   /** The friend picked in the intro; unset until the child picks one. */
