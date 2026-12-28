@@ -76,3 +76,34 @@ export function buildRecap(learned: Letter[], rnd: Rng = Math.random): LetterSte
   const trio = [lead, ...others(lead, 2, rnd, learned)]
   return [...shuffle(steps, rnd), pairs(trio, PRINT_SMALL, HAND_SMALL, rnd), pairs(trio, PRINT_BIG, HAND_BIG, rnd)]
 }
+
+/** Key of the exam's best stars in progress.letters, next to the letters themselves. */
+export const EXAM = 'examen'
+const EXAM_PAIRS = 5
+const EXAM_ALL = 3
+
+/** The exam: every letter of the alphabet is asked exactly once, in mixed games and forms. */
+export function buildExam(rnd: Rng = Math.random): LetterStep[] {
+  const trios: Letter[][] = Array.from({ length: EXAM_PAIRS }, () => [])
+  const single: Letter[] = []
+  for (const x of shuffle(LETTERS, rnd)) {
+    const trio = trios.find((t) => t.length < 3 && !t.some((y) => alike(x.id, y.id)))
+    ;(trio ?? single).push(x)
+  }
+  const forms: [Form, Form][] = [
+    [PRINT_SMALL, HAND_SMALL],
+    [PRINT_BIG, HAND_BIG],
+    [PRINT_BIG, PRINT_SMALL],
+    [HAND_BIG, HAND_SMALL],
+  ]
+  return shuffle(
+    [
+      ...trios.map((t, i) => pairs(t, ...forms[i % forms.length], rnd)),
+      ...single.map((x, i) => (i < EXAM_ALL ? all(x, rnd) : find(x, FORMS[i % 4], rnd))),
+    ],
+    rnd,
+  )
+}
+
+/** The exam is more than twice as long as a lesson, so it forgives about three times the mistakes. */
+export const examMistakes = (mistakes: number): number => Math.floor(mistakes / 3)

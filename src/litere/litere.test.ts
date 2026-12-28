@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { alike, big, FORMS, letterById, letterLine, LETTERS } from './data'
-import { buildLetterLesson, buildRecap, type LetterStep } from './lessons'
+import { buildExam, buildLetterLesson, buildRecap, type LetterStep } from './lessons'
 import { sceneFor } from '../components/WorldBackdrop'
 import { PLAYGROUND } from '../content'
 
@@ -44,6 +44,15 @@ describe('Litere', () => {
         expect(steps[0].type).toBe('meet')
         steps.forEach(check)
       }
+  })
+
+  it('asks every letter exactly once in the exam', () => {
+    for (let i = 0; i < 50; i++) {
+      const steps = buildExam()
+      steps.forEach(check)
+      const asked = steps.flatMap((s) => (s.type === 'pairs' ? s.top.map((g) => g.letter.id) : [s.letter.id]))
+      expect(asked.sort()).toEqual(LETTERS.map((x) => x.id).sort())
+    }
   })
 
   it('builds a recap even from letters that look alike', () => {

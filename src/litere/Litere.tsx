@@ -7,7 +7,7 @@ import type { Progress } from '../progress'
 import { sfx } from '../sfx'
 import { speakRo, stopSpeaking } from '../speech'
 import { AGAIN_LINE, askLine, big, FORMS, HELLO_LINE, letterLine, LETTERS, PAIRS_LINE, type Form, type Letter } from './data'
-import { RECAP_MIN, type Glyph, type LetterStep } from './lessons'
+import { EXAM, RECAP_MIN, type Glyph, type LetterStep } from './lessons'
 // The handwriting taught in Romanian schools; bundled so it also works offline.
 import '@fontsource/playwrite-ro/400.css'
 import './litere.css'
@@ -172,7 +172,12 @@ function FindAll({ step, onDone, onWrong }: GameProps<'all'>) {
   )
 }
 
-const PAIR_COLORS = ['#ffd9a8', '#bfe8ff', '#d9f2b4']
+/** Border and background of each pair, in the order they are found; a picked card already wears the next pair's colour. */
+const PAIR_COLORS = [
+  ['#f07a13', '#ffe3c4'],
+  ['#1f8fd6', '#d3edff'],
+  ['#9b4fd1', '#eedcfb'],
+]
 
 function Pairs({ step, onDone, onWrong }: GameProps<'pairs'>) {
   const [picked, setPicked] = useState<{ row: 0 | 1; id: string } | undefined>()
@@ -199,14 +204,16 @@ function Pairs({ step, onDone, onWrong }: GameProps<'pairs'>) {
       {glyphs.map((g) => {
         const id = g.letter.id
         const pair = matched.indexOf(id)
+        const isPicked = picked?.row === r && picked.id === id
+        const color = PAIR_COLORS[pair >= 0 ? pair : isPicked ? matched.length : -1]
         const shaking = shake.ids.includes(`${r}${id}`)
         return (
           <button
             // A new key restarts the shake when the same card is missed again.
             key={shaking ? `${id}-${shake.n}` : id}
-            className={`card ${picked?.row === r && picked.id === id ? 'lt-picked' : ''} ${pair >= 0 ? 'lt-matched' : ''} ${shaking && pair < 0 ? 'lt-shake' : ''}`}
-            style={pair >= 0 ? ({ '--pair': PAIR_COLORS[pair] } as React.CSSProperties) : undefined}
-            aria-pressed={picked?.row === r && picked.id === id}
+            className={`card ${isPicked ? 'lt-picked' : ''} ${pair >= 0 ? 'lt-matched' : ''} ${shaking && pair < 0 ? 'lt-shake' : ''}`}
+            style={color && ({ '--pair': color[0], '--pair-bg': color[1] } as React.CSSProperties)}
+            aria-pressed={isPicked}
             aria-label={`Litera ${g.upper ? big(id) : id}${g.hand ? ' de mână' : ''}`}
             onClick={() => tap(r, id)}
           >
@@ -239,7 +246,7 @@ function bubble(s: LetterStep): string {
   }
 }
 
-/** A lesson: one letter in its four forms, or (without `letter`) a mix of the learned ones. */
+/** A lesson: one letter in its four forms, or (without `letter`) a mixed round or the exam. */
 export function LetterLesson({
   letter,
   steps,
@@ -329,10 +336,23 @@ export function LetterLesson({
   )
 }
 
+function Stars({ best }: { best: number }) {
+  return (
+    <span className="lt-stars" aria-hidden>
+      {[1, 2, 3].map((n) => (
+        <span key={n} className={n <= best ? 'on' : ''}>
+          ★
+        </span>
+      ))}
+    </span>
+  )
+}
+
 /** The letters page: the whole alphabet, with the stars won; any letter can be opened. */
 export function Litere({ progress, onStart }: { progress: Progress; onStart: (letterId?: string) => void }) {
   const won = progress.letters ?? {}
   const learned = LETTERS.filter((x) => won[x.id])
+  const examStars = won[EXAM] ?? 0
   const nextUp = LETTERS.find((x) => !won[x.id])
   useEffect(() => {
     const t = setTimeout(() => void speakRo(HELLO_LINE), 300)
@@ -352,11 +372,20 @@ export function Litere({ progress, onStart }: { progress: Progress; onStart: (le
         <Mascot mood="talk" size={110} />
         <span className="bubble">Ce literă învățăm azi?</span>
       </div>
-      {learned.length >= RECAP_MIN && (
-        <button className="big-btn lt-recap" onClick={() => start()}>
-          🎲 Amestecă literele
+      <div className="lt-extra">
+        {learned.length >= RECAP_MIN && (
+          <button className="big-btn lt-recap" onClick={() => start()}>
+            🎲 Amestecă literele
+          </button>
+        )}
+        <button className="lt-exam" onClick={() => start(EXAM)} aria-label={`Examenul literelor, ${examStars} stele`}>
+          <span className="lt-exam-icon">🎓</span>
+          <span className="lt-exam-text">
+            <b>Examenul literelor</b>
+            <Stars best={examStars} />
+          </span>
         </button>
-      )}
+      </div>
       <div className="lt-grid">
         {LETTERS.map((x) => {
           const best = won[x.id] ?? 0
@@ -374,13 +403,7 @@ export function Litere({ progress, onStart }: { progress: Progress; onStart: (le
               <span className="lt-tile-hand">
                 {big(x.id)} {x.id}
               </span>
-              <span className="lt-stars" aria-hidden>
-                {[1, 2, 3].map((n) => (
-                  <span key={n} className={n <= best ? 'on' : ''}>
-                    ★
-                  </span>
-                ))}
-              </span>
+              <Stars best={best} />
             </button>
           )
         })}

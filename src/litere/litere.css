@@ -38,9 +38,49 @@
   padding-bottom: 40px;
 }
 
-.lt-recap {
-  display: block;
-  margin: 0 auto 22px;
+.lt-extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lt-exam {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 26px 10px 18px;
+  border-radius: 26px;
+  background: #f8ebc8;
+  border: 2.5px solid #8a6a3e;
+  box-shadow: 0 6px 0 #d9c3a0;
+  color: #5a3c1a;
+  transition: transform 0.08s;
+}
+
+.lt-exam:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #d9c3a0;
+}
+
+.lt-exam-icon {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.lt-exam-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 24px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lt-exam .lt-stars {
+  color: #d3bd8c;
 }
 
 .lt-grid {
@@ -135,7 +175,7 @@
   line-height: 1.1;
 }
 
-.lt-lesson .lt-seen {
+.lt-lesson .card.lt-seen {
   background-color: #ffe9ae;
 }
 
@@ -251,15 +291,16 @@
   padding: 8px;
 }
 
-.lt-lesson .lt-picked {
-  background-color: #fff0a8;
-  transform: translateY(-6px);
-  outline: 5px solid var(--gold);
+.lt-lesson .card.lt-picked,
+.lt-lesson .card.lt-matched {
+  background-color: var(--pair-bg);
+  border-color: var(--pair) !important;
+  outline: 6px solid var(--pair);
+  outline-offset: -2px;
 }
 
-.lt-lesson .lt-matched {
-  background-color: var(--pair);
-  border-color: var(--green) !important;
+.lt-lesson .card.lt-picked {
+  transform: translateY(-6px);
 }
 
 .lt-shake {
