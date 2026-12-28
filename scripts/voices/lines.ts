@@ -8,6 +8,7 @@ import { MASCOTS, type MascotInfo } from '../../src/mascots'
 import { PACKS } from '../../src/propozitii/data'
 import { splitAtKey } from '../../src/propozitii/lessons'
 import { RO_NUMBERS, SOUNDS, SOUND_SAY, sillyForm } from '../../src/logopedie/data'
+import { letterLines } from '../../src/litere/data'
 import { normalize } from '../../src/clips'
 
 export interface Line {
@@ -103,6 +104,9 @@ function friendRomanian(m: MascotInfo): string[] {
       if (!w.noListen) out.push(sillyForm(w.text, s.id))
     }
   }
+
+  // Letters (Romanian only).
+  out.push(...letterLines())
   return out
 }
 

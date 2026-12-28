@@ -1,0 +1,333 @@
+/* Letters ("Litere"): the alphabet page and the letter games (style: docs/stil-imagini.md). */
+
+.lt-glyph {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.lt-glyph text {
+  fill: var(--ink);
+}
+
+.lt-print text {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 700;
+}
+
+/* The school font has one thin weight: a stroke in the same colour makes it easier to see. */
+.lt-hand text {
+  font-family: 'Playwrite RO', cursive;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.lt-lines line {
+  stroke: #9ccbe6;
+  stroke-width: 1;
+}
+
+.lt-lines .lt-base {
+  stroke: #e79a9a;
+}
+
+/* ---------- alphabet page ---------- */
+
+.lt-page {
+  padding-bottom: 40px;
+}
+
+.lt-recap {
+  display: block;
+  margin: 0 auto 22px;
+}
+
+.lt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 16px;
+}
+
+.lt-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px 12px;
+  border-radius: 22px;
+  background: #fffaf0;
+  border: 2.5px solid #2b2118;
+  box-shadow: 0 6px 0 #d9c3a0;
+  color: var(--ink);
+  transition: transform 0.08s;
+}
+
+.lt-tile:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #d9c3a0;
+}
+
+.lt-won {
+  background: #ffe9ae;
+}
+
+.lt-next {
+  outline: 5px solid var(--green);
+  outline-offset: 2px;
+}
+
+.lt-tile-print {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 3px;
+}
+
+.lt-tile-hand {
+  font-family: 'Playwrite RO', cursive;
+  font-size: 23px;
+  line-height: 2;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.4px var(--ink);
+}
+
+.lt-stars {
+  display: flex;
+  gap: 2px;
+  font-size: 20px;
+  line-height: 1;
+  color: #dccdb0;
+}
+
+.lt-stars .on {
+  color: #f0a400;
+}
+
+/* ---------- meet the letter ---------- */
+
+.lt-meet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.lt-forms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 210px));
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.lt-lesson .lt-form {
+  aspect-ratio: auto;
+  padding: 14px 8px 10px;
+  gap: 4px;
+}
+
+.lt-form-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: #6b5a48;
+  line-height: 1.1;
+}
+
+.lt-lesson .lt-seen {
+  background-color: #ffe9ae;
+}
+
+.lt-meet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+.lt-lesson .lt-word-card {
+  flex-direction: row;
+  aspect-ratio: auto;
+  gap: 18px;
+  padding: 10px 26px;
+}
+
+.lt-emoji {
+  font-size: 76px;
+  line-height: 1.1;
+}
+
+.lt-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lt-word {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lt-word b {
+  color: #e2551f;
+}
+
+.lt-word-hand {
+  font-family: 'Playwrite RO', cursive;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 2;
+}
+
+.lt-word-hand b {
+  font-weight: 400;
+}
+
+/* ---------- games ---------- */
+
+.lt-lesson .lt-choices .card {
+  padding: 8px;
+}
+
+.lt-lesson .choices.lt-choices {
+  grid-template-columns: repeat(3, minmax(0, 230px));
+}
+
+.lt-all {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.lt-count {
+  display: flex;
+  gap: 6px;
+  padding: 2px 16px;
+  border-radius: 999px;
+  background: #f8ebc8;
+  border: 2.5px solid #2b2118;
+  font-size: 30px;
+  line-height: 1.2;
+  color: #d3c19c;
+}
+
+.lt-count .on {
+  color: #f0a400;
+}
+
+.lt-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 140px));
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lt-lesson .lt-tiles .card {
+  padding: 4px;
+  border-radius: 20px;
+}
+
+.lt-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+}
+
+.lt-pair-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 190px));
+  justify-content: center;
+  gap: 20px;
+}
+
+.lt-lesson .lt-pair-row .card {
+  aspect-ratio: 1.15;
+  padding: 8px;
+}
+
+.lt-lesson .lt-picked {
+  background-color: #fff0a8;
+  transform: translateY(-6px);
+  outline: 5px solid var(--gold);
+}
+
+.lt-lesson .lt-matched {
+  background-color: var(--pair);
+  border-color: var(--green) !important;
+}
+
+.lt-shake {
+  animation: shake 0.4s;
+}
+
+@media (max-width: 640px) {
+  .lt-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .lt-recap {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+  .lt-tile-print {
+    font-size: 40px;
+  }
+  .lt-tile-hand {
+    font-size: 19px;
+  }
+  .lt-meet {
+    gap: 18px;
+  }
+  .lt-forms {
+    grid-template-columns: repeat(2, minmax(0, 170px));
+    gap: 14px;
+  }
+  .lt-lesson .lt-form {
+    padding-top: 8px;
+  }
+  .lt-form-name {
+    font-size: 16px;
+  }
+  .lt-meet-foot {
+    gap: 14px;
+  }
+  .lt-lesson .lt-word-card {
+    padding: 6px 14px;
+    gap: 10px;
+  }
+  .lt-emoji {
+    font-size: 52px;
+  }
+  .lt-word {
+    font-size: 27px;
+  }
+  .lt-word-hand {
+    font-size: 17px;
+  }
+  .lt-lesson .choices.lt-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lt-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lt-lesson .lt-tiles .card {
+    aspect-ratio: 1.15;
+  }
+  .lt-pair-row {
+    gap: 12px;
+  }
+}
+
+/* eight links in the phone's tab bar: each takes the room its own name needs */
+@media (max-width: 640px) {
+  nav.tabbar .nav-link {
+    flex: 1 1 auto;
+  }
+}

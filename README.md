@@ -14,6 +14,9 @@ Merge în browser pe calculator și se poate instala pe telefon (PWA).
   început / mijloc / sfârșit și jocul „Urechiușa” (rață sau iață?). Înregistrările rămân pe dispozitiv și
   se ascultă din Zona părinților. Completează, nu înlocuiește, lucrul cu un logoped. Conținutul e în
   `src/logopedie/data.ts`.
+- **Litere**, în română: toate cele 31 de litere, fiecare în patru forme (mică și mare de tipar, mică și mare de mână),
+  cu un cuvânt, jocuri de recunoscut litera și perechi tipar–mână. Scrisul de mână e fontul Playwrite România (OFL).
+  Conținutul e în `src/litere/data.ts`.
 - **Castelul** (tower defense): monștrii vin pe drum spre castel; fiecare răspuns corect la „Unde e…?” dă o monedă,
   iar cu monede trimiți Arcașul, Cavalerul sau Dragonelul să-i oprească. 5 valuri, cuvintele vin din lumile învățate.
   11 hărți (Pădurea, Deșertul, Țara zăpezii, Plaja, Vulcanul, Țara dulciurilor, Ferma, Jungla, Fundul mării,
